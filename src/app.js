@@ -94,6 +94,10 @@ async function showAlbumList() {
   albumList.textContent = '';
   try {
     const albums = await graph.listAlbums();
+    if (albums.length === 0) {
+      setMessage('Keine Alben gefunden');
+      return;
+    }
     for (const album of albums) {
       const button = document.createElement('button');
       button.type = 'button';
