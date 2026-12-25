@@ -66,7 +66,12 @@ export function createGraph({ getToken, fetchImpl = fetch }) {
 
     async downloadImage(item) {
       const meta = await request(`/me/drive/items/${item.id}?$select=id,@microsoft.graph.downloadUrl`);
-      const res = await fetchImpl(meta['@microsoft.graph.downloadUrl']);
+      const downloadUrl = meta['@microsoft.graph.downloadUrl'];
+      if (!downloadUrl) {
+        console.error('[albums] Kein downloadUrl für Bild', item.id, meta);
+        throw Object.assign(new Error('Kein Download-Link für dieses Bild'), { status: 500 });
+      }
+      const res = await fetchImpl(downloadUrl);
       if (!res.ok) {
         throw Object.assign(new Error(`Download fehlgeschlagen (${res.status})`), { status: res.status });
       }

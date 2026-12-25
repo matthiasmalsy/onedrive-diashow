@@ -40,6 +40,7 @@ async function loadSource() {
   let list;
   if (config.source === 'album') {
     list = await graph.listAlbumImages(localStorage.getItem(ALBUM_KEY));
+    console.log(`[albums] ${list.length} Bilder im Album ${localStorage.getItem(ALBUM_KEY)} geladen`);
   } else if (config.source === 'folder') {
     list = await graph.listFolderImages(config.folderPath, config.recursive);
   } else {
