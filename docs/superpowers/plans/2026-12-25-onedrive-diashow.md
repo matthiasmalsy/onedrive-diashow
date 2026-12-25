@@ -48,8 +48,8 @@
 
 - [ ] **Step 1: Git-Repository und package.json anlegen**
 
-Run: `git init` im Verzeichnis `C:\src\Empty`, dann `package.json` mit `{"name":"onedrive-diashow","private":true,"type":"module","scripts":{"test":"node --test tests/"}}`.
-Expected: `git status` zeigt `package.json`.
+Das Repository existiert bereits (Wurzel `/workspace/src/AndroidViewer`), kein `git init`. `package.json` im Projektwurzelverzeichnis mit exakt `{"type":"module","scripts":{"test":"node --test"}}` anlegen (ohne Verzeichnisargument: Node 22 akzeptiert `node --test tests/` nicht mehr, Discovery findet `tests/*.test.js`) (nur diese Felder, wie in der Spec festgelegt).
+Expected: `package.json` existiert und `git status` zeigt sie als neue Datei.
 
 - [ ] **Step 2: Failing tests schreiben**
 

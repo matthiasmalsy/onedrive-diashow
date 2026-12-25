@@ -1,5 +1,5 @@
 export const config = {
-  clientId: 'HIER_CLIENT_ID_EINTRAGEN',
+  clientId: '94a21ead-27d8-479b-9483-5e3133349f71',
   authority: 'https://login.microsoftonline.com/consumers',
   redirectUri: window.location.origin + window.location.pathname,
   // album: Albumliste · folder: folderPath · photos: alle Bilder
