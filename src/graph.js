@@ -40,7 +40,7 @@ export function createGraph({ getToken, fetchImpl = fetch }) {
     async listAlbums() {
       console.log('[albums] Lade Bundles von /me/drive/bundles …');
       const bundles = await collectPages(`/me/drive/bundles?$select=id,name,bundle`, fetchJson);
-      console.log(`[albums] ${bundles.length} Bundles empfangen`);
+      console.log(`[albums] ${bundles.length} Bundles empfangen`, JSON.stringify(bundles, null, 2));
       const albums = bundles
         .filter((b) => b.bundle?.album)
         .map((b) => ({ id: b.id, name: b.name, childCount: b.bundle.childCount }));
