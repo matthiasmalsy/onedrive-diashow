@@ -81,7 +81,7 @@ test('listAlbums gibt nur Bundles mit bundle.album-Facet zurück', async () => {
 test('downloadImage holt downloadUrl und lädt ohne Bearer-Header', async () => {
   const dl = 'https://public.example/file?sig=abc';
   const { graph, calls } = graphWith({
-    [`${BASE}/me/drive/items/a?$select=id,@microsoft.graph.downloadUrl`]: {
+    [`${BASE}/me/drive/items/a`]: {
       body: { id: 'a', '@microsoft.graph.downloadUrl': dl },
     },
     [dl]: { body: null, blob: 'BLOB' },
@@ -91,9 +91,18 @@ test('downloadImage holt downloadUrl und lädt ohne Bearer-Header', async () => 
   assert.equal(calls[1].headers.Authorization, undefined);
 });
 
+test('downloadImage fällt ohne downloadUrl auf /content mit Bearer-Header zurück', async () => {
+  const { graph, calls } = graphWith({
+    [`${BASE}/me/drive/items/a`]: { body: { id: 'a' } },
+    [`${BASE}/me/drive/items/a/content`]: { body: null, blob: 'BLOB' },
+  });
+  assert.equal(await graph.downloadImage({ id: 'a', name: 'a.jpg' }), 'BLOB');
+  assert.equal(calls[1].headers.Authorization, 'Bearer TOK');
+});
+
 test('downloadImage wirft bei 401 mit status', async () => {
   const { graph } = graphWith({
-    [`${BASE}/me/drive/items/a?$select=id,@microsoft.graph.downloadUrl`]: { status: 401 },
+    [`${BASE}/me/drive/items/a`]: { status: 401 },
   });
   await assert.rejects(
     () => graph.downloadImage({ id: 'a', name: 'a.jpg' }),
