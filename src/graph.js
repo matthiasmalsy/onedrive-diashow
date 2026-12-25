@@ -7,7 +7,7 @@ const SEL = '?$select=id,name,file,folder';
 const PHOTO_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 
 export function createGraph({ getToken, fetchImpl = fetch }) {
-  async function request(url) {
+  async function authorizedFetch(url) {
     const token = await getToken();
     const res = await fetchImpl(url.startsWith('http') ? url : BASE + url, {
       headers: { Authorization: `Bearer ${token}` },
@@ -15,7 +15,11 @@ export function createGraph({ getToken, fetchImpl = fetch }) {
     if (!res.ok) {
       throw Object.assign(new Error(`Graph-Fehler ${res.status}`), { status: res.status });
     }
-    return res.json();
+    return res;
+  }
+
+  async function request(url) {
+    return (await authorizedFetch(url)).json();
   }
 
   const fetchJson = (url) => request(url);
@@ -65,11 +69,11 @@ export function createGraph({ getToken, fetchImpl = fetch }) {
     },
 
     async downloadImage(item) {
-      const meta = await request(`/me/drive/items/${item.id}?$select=id,@microsoft.graph.downloadUrl`);
+      const meta = await request(`/me/drive/items/${item.id}`);
       const downloadUrl = meta['@microsoft.graph.downloadUrl'];
       if (!downloadUrl) {
-        console.error('[albums] Kein downloadUrl für Bild', item.id, meta);
-        throw Object.assign(new Error('Kein Download-Link für dieses Bild'), { status: 500 });
+        console.warn('[albums] Keine downloadUrl für Bild, lade über /content', item.id);
+        return (await authorizedFetch(`/me/drive/items/${item.id}/content`)).blob();
       }
       const res = await fetchImpl(downloadUrl);
       if (!res.ok) {
