@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#000000">
+  <title>OneDrive Diashow</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    #photo { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: contain; background: #000; }
+    #message { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-family: sans-serif; text-align: center; padding: 1em; pointer-events: none; }
+    #message:empty { display: none; }
+    #album-button { position: fixed; right: 1em; bottom: 1em; opacity: 0.5; font-size: 1em; padding: 0.6em 1em; }
+    #album-list { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); color: #fff; overflow: auto; padding: 1em; font-family: sans-serif; display: none; }
+    #album-list.open { display: block; }
+    #album-list button { display: block; width: 100%; margin: 0.4em 0; padding: 1em; font-size: 1.1em; }
+  </style>
+</head>
+<body>
+  <img id="photo" alt="">
+  <div id="message"></div>
+  <button id="album-button" type="button" hidden>Alben</button>
+  <div id="album-list"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js"></script>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
