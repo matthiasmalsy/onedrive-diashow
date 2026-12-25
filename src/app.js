@@ -92,12 +92,15 @@ async function play() {
 
 async function showAlbumList() {
   albumList.textContent = '';
+  console.log('[albums] Album-Button geklickt');
   try {
     const albums = await graph.listAlbums();
     if (albums.length === 0) {
+      console.warn('[albums] Keine Alben gefunden');
       setMessage('Keine Alben gefunden');
       return;
     }
+    console.log(`[albums] Zeige Albumliste mit ${albums.length} Einträgen`);
     for (const album of albums) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -106,6 +109,7 @@ async function showAlbumList() {
       albumList.append(button);
     }
   } catch (err) {
+    console.error('[albums] Abruf fehlgeschlagen', err.status ?? '', err);
     await handleError(err);
     return;
   }
