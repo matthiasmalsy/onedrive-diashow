@@ -69,17 +69,30 @@ export function createGraph({ getToken, fetchImpl = fetch }) {
     },
 
     async downloadImage(item) {
-      const meta = await request(`/me/drive/items/${item.id}`);
-      const downloadUrl = meta['@microsoft.graph.downloadUrl'];
-      if (!downloadUrl) {
-        console.warn('[albums] Keine downloadUrl für Bild, lade über /content', item.id);
-        return (await authorizedFetch(`/me/drive/items/${item.id}/content`)).blob();
+      console.log('[albums] Download startet', item.id, item.name);
+      try {
+        const meta = await request(`/me/drive/items/${item.id}`);
+        const downloadUrl = meta['@microsoft.graph.downloadUrl'];
+        console.log('[albums] Item-Metadaten', item.id, { keys: Object.keys(meta), hasDownloadUrl: Boolean(downloadUrl) });
+
+        let res;
+        if (downloadUrl) {
+          res = await fetchImpl(downloadUrl);
+        } else {
+          console.warn('[albums] Keine downloadUrl, lade über /content', item.id);
+          res = await authorizedFetch(`/me/drive/items/${item.id}/content`);
+        }
+        console.log('[albums] Antwort', item.id, { status: res.status, type: res.headers?.get?.('content-type') });
+        if (!res.ok) {
+          throw Object.assign(new Error(`Download fehlgeschlagen (${res.status})`), { status: res.status });
+        }
+        const blob = await res.blob();
+        console.log('[albums] Download fertig', item.id, { bytes: blob.size, type: blob.type });
+        return blob;
+      } catch (err) {
+        console.error('[albums] Download fehlgeschlagen', item.id, err.status ?? '', err.message, err);
+        throw err;
       }
-      const res = await fetchImpl(downloadUrl);
-      if (!res.ok) {
-        throw Object.assign(new Error(`Download fehlgeschlagen (${res.status})`), { status: res.status });
-      }
-      return res.blob();
     },
 
   };
