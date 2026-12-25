@@ -1,0 +1,73 @@
+import { folderChildrenPath, isImageName, collectPages } from './logic.js';
+
+const BASE = 'https://graph.microsoft.com/v1.0';
+const SEL = '?$select=id,name,file,folder';
+// Fotos-Modus: Suche je Bildendung, weil es keinen Endpunkt für "alle Bilder" gibt.
+// special/photos liefert nur den Kamera-Ordner und wurde deshalb verworfen.
+const PHOTO_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+
+export function createGraph({ getToken, fetchImpl = fetch }) {
+  async function request(url) {
+    const token = await getToken();
+    const res = await fetchImpl(url.startsWith('http') ? url : BASE + url, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      throw Object.assign(new Error(`Graph-Fehler ${res.status}`), { status: res.status });
+    }
+    return res.json();
+  }
+
+  const fetchJson = (url) => request(url);
+  const imagesOnly = (items) => items.filter((i) => i.file && isImageName(i.name));
+
+  async function listChildrenImages(url, recursive) {
+    const children = await collectPages(url, fetchJson);
+    const images = imagesOnly(children);
+    if (!recursive) return images;
+    const folders = children.filter((i) => i.folder);
+    for (const folder of folders) {
+      images.push(...await listChildrenImages(`/me/drive/items/${folder.id}/children${SEL}`, true));
+    }
+    return images;
+  }
+
+  return {
+    listFolderImages(path, recursive) {
+      return listChildrenImages(folderChildrenPath(path) + SEL, recursive);
+    },
+
+    async listAlbums() {
+      const bundles = await collectPages(`/me/drive/bundles?$select=id,name,bundle`, fetchJson);
+      return bundles
+        .filter((b) => b.bundle?.album)
+        .map((b) => ({ id: b.id, name: b.name, childCount: b.bundle.childCount }));
+    },
+
+
+    listAlbumImages(albumId) {
+      return listChildrenImages(`/me/drive/items/${albumId}/children${SEL}`, false);
+    },
+
+    async listPhotos() {
+      const seen = new Map();
+      for (const ext of PHOTO_EXTENSIONS) {
+        const url = `/me/drive/root/search(q='.${ext}')${SEL}`;
+        for (const item of imagesOnly(await collectPages(url, fetchJson))) {
+          seen.set(item.id, item);
+        }
+      }
+      return [...seen.values()];
+    },
+
+    async downloadImage(item) {
+      const meta = await request(`/me/drive/items/${item.id}?$select=id,@microsoft.graph.downloadUrl`);
+      const res = await fetchImpl(meta['@microsoft.graph.downloadUrl']);
+      if (!res.ok) {
+        throw Object.assign(new Error(`Download fehlgeschlagen (${res.status})`), { status: res.status });
+      }
+      return res.blob();
+    },
+
+  };
+}
