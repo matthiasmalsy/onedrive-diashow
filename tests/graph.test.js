@@ -67,11 +67,15 @@ test('listAlbums gibt nur Bundles mit bundle.album-Facet zurück', async () => {
       body: { value: [
         { id: 'al1', name: 'Urlaub', bundle: { childCount: 3, album: {} } },
         { id: 'other', name: 'Ordner', bundle: { childCount: 1 } },
+        { id: 'al2', name: 'April 2023' },
       ] },
     },
   });
   const albums = await graph.listAlbums();
-  assert.deepEqual(albums, [{ id: 'al1', name: 'Urlaub', childCount: 3 }]);
+  assert.deepEqual(albums, [
+    { id: 'al1', name: 'Urlaub', childCount: 3 },
+    { id: 'al2', name: 'April 2023', childCount: undefined },
+  ]);
 });
 
 test('downloadImage holt downloadUrl und lädt ohne Bearer-Header', async () => {

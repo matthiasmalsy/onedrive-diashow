@@ -104,7 +104,7 @@ async function showAlbumList() {
     for (const album of albums) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = `${album.name} (${album.childCount})`;
+      button.textContent = album.childCount == null ? album.name : `${album.name} (${album.childCount})`;
       button.addEventListener('click', () => chooseAlbum(album.id));
       albumList.append(button);
     }
